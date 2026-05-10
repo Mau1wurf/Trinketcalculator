@@ -8,14 +8,15 @@ class TrinketCalculator(tk.Tk):
         self.resizable(False, False)
         self._create_widgets()
         self.bind("<Escape>", lambda event: self.destroy())
+        self.bind("<Return>", lambda event: self.calculate())
 
     def _create_widgets(self):
         frame = ttk.Frame(self, padding=16)
         frame.grid(row=0, column=0, sticky="NSEW")
 
         # Linke Spalte
-        labels_left = ["Cooldown 1:", "ZM/AP 2:", "Dauer:"]
-        labels_right = ["Cooldown 3:", "ZM/AP 4:", "Dauer:"]
+        labels_left = ["ZM/AP 1:", "Dauer 1:", "Cooldown 1:"]
+        labels_right = ["ZM/AP 2:", "Dauer 2:", "Cooldown 2:"]
         self.entries = []
 
         for i, text in enumerate(labels_left):
@@ -31,10 +32,10 @@ class TrinketCalculator(tk.Tk):
             self.entries.append(entry)
 
         self.result_label = ttk.Label(frame, text="Ergebnis: ", font=(None, 11, "bold"))
-        self.result_label.grid(row=3, column=0, columnspan=4, sticky="W", pady=(12, 4))
+        self.result_label.grid(row=3, column=0, columnspan=4, sticky="W", pady=(18, 10))
 
         button_frame = ttk.Frame(frame)
-        button_frame.grid(row=4, column=0, columnspan=4, pady=(8, 0))
+        button_frame.grid(row=4, column=0, columnspan=4, pady=(18, 0))
 
         calculate_button = ttk.Button(button_frame, text="Berechnen", command=self.calculate)
         calculate_button.grid(row=0, column=0, padx=(0, 8))
@@ -64,28 +65,34 @@ class TrinketCalculator(tk.Tk):
     def calculate(self):
         try:
             # Gruppe 1
-            icd1 = self.parse_time(self.entries[0].get().strip())
-            wert1 = float(self.entries[1].get().strip().replace(',', '.'))
-            dauer1 = self.parse_time(self.entries[2].get().strip())
+            wert1 = float(self.entries[0].get().strip().replace(',', '.'))
+            dauer1 = self.parse_time(self.entries[1].get().strip())
+            icd1 = self.parse_time(self.entries[2].get().strip())
             if icd1 == 0:
-                self.result_label.config(text="Ergebnis: ICD 1 darf nicht 0 sein.")
+                self.result_label.config(text="Ergebnis: Cooldown 1 darf nicht 0 sein.")
                 return
             durchschnitt1 = wert1 * dauer1 / icd1
 
             # Gruppe 2
-            icd2 = self.parse_time(self.entries[3].get().strip())
-            wert2 = float(self.entries[4].get().strip().replace(',', '.'))
-            dauer2 = self.parse_time(self.entries[5].get().strip())
+            wert2 = float(self.entries[3].get().strip().replace(',', '.'))
+            dauer2 = self.parse_time(self.entries[4].get().strip())
+            icd2 = self.parse_time(self.entries[5].get().strip())
             if icd2 == 0:
-                self.result_label.config(text="Ergebnis: ICD 2 darf nicht 0 sein.")
+                self.result_label.config(text="Ergebnis: Cooldown 2 darf nicht 0 sein.")
                 return
             durchschnitt2 = wert2 * dauer2 / icd2
 
-            gesamt = durchschnitt1 + durchschnitt2
+            if durchschnitt1 > durchschnitt2:
+                better_text = f"Besseres Ergebnis: Gruppe 1 = {durchschnitt1:.2f}"
+            elif durchschnitt2 > durchschnitt1:
+                better_text = f"Besseres Ergebnis: Gruppe 2 = {durchschnitt2:.2f}"
+            else:
+                better_text = f"Besseres Ergebnis: Beide Gruppen sind gleich ({durchschnitt1:.2f})"
+
             self.result_label.config(
                 text=(
-                    f"Ergebnis: Gruppe 1 = {durchschnitt1:.2f}, "
-                    f"Gruppe 2 = {durchschnitt2:.2f}, Gesamt = {gesamt:.2f}"
+                    f"Ergebnis: Gruppe 1 = {durchschnitt1:.2f}, Gruppe 2 = {durchschnitt2:.2f}\n"
+                    f"{better_text}"
                 )
             )
         except ValueError:
